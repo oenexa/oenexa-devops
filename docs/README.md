@@ -7,3 +7,15 @@ Authoritative GitOps, Kubernetes, Docker, and VPS operational documentation for 
 - **[`deployment/INDEPENDENT_SERVICE_DEPLOYMENT_SOP.md`](./deployment/INDEPENDENT_SERVICE_DEPLOYMENT_SOP.md)** — Standalone polyrepo deployment lifecycle and zero-downtime hot-swaps.
 - **[`DEVELOPER_AND_AI_AGENT_GOVERNANCE_INSTRUCTIONS.md`](./DEVELOPER_AND_AI_AGENT_GOVERNANCE_INSTRUCTIONS.md)** — `oenexa-cli` quick reference & agent operations directives.
 - **[`../policies/deployment-governance.md`](../policies/deployment-governance.md)** — Declarative GitOps, immutable digest, pod security, and HA policies.
+
+## Repository Documents
+- [`API.md`](API.md)
+- [`ARCHITECTURE.md`](ARCHITECTURE.md)
+- [`CHANGELOG.md`](CHANGELOG.md)
+- [`CONTRIBUTING.md`](CONTRIBUTING.md)
+- [`DEPLOYMENT.md`](DEPLOYMENT.md)
+- [`EVENTS.md`](EVENTS.md)
+- [`OPERATIONS.md`](OPERATIONS.md)
+- [`ROADMAP.md`](ROADMAP.md)
+- [`RUNBOOK.md`](RUNBOOK.md)
+- [`SECURITY.md`](SECURITY.md)
