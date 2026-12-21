@@ -53,3 +53,5 @@ oenexa-devops/
 └── policies/
     └── deployment-governance.md      # Mandated operational policies
 ```
+
+See [`docs/README.md`](./docs/README.md) for the Docker topology guide, independent deployment SOP, and VPS verification manual.

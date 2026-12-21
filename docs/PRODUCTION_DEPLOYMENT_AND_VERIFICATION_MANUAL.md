@@ -82,7 +82,7 @@ curl -s -k -o /dev/null -w "%{http_code}\n" --resolve oenexa.com:443:127.0.0.1 h
 # Output: 403  [PASS] (Internal endpoints blocked from public edge)
 
 # 7. Redis Authenticated Ping
-docker exec oenexa-redis redis-cli -a redis_prod_secret_2026! ping
+docker exec oenexa-redis redis-cli -a "${REDIS_PASSWORD}" ping
 # Output: PONG  [PASS]
 
 # 8. PostgreSQL 17 Master Health
@@ -115,7 +115,7 @@ jdbc:postgresql://oenexa-postgres:5432/<domain_db_name>?user=<service_role>&pass
 ```
 *Example for AI Core:*
 ```text
-jdbc:postgresql://oenexa-postgres:5432/oenexa_ai_db?user=oenexa_ai_app&password=ai_prod_secret_2026!
+jdbc:postgresql://oenexa-postgres:5432/oenexa_ai_db?user=oenexa_ai_app&password=<service_secret>
 ```
 
 ---
