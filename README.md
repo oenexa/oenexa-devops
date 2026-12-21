@@ -55,3 +55,7 @@ oenexa-devops/
 ```
 
 See [`docs/README.md`](./docs/README.md) for the Docker topology guide, independent deployment SOP, and VPS verification manual.
+
+## Documentation
+- [Documentation Index](docs/README.md)
+- [Architecture & Operations Baseline](docs/ARCHITECTURE.md)
