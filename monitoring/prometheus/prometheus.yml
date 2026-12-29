@@ -1,0 +1,30 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    environment: production
+    host: oenexa-node-prod-01
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+            - "oenexa-alertmanager:9093"
+
+rule_files:
+  - "/etc/prometheus/rules.yaml"
+
+scrape_configs:
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["127.0.0.1:9090"]
+
+  - job_name: "oenexa-node"
+    metrics_path: "/metrics"
+    static_configs:
+      - targets: ["oenexa-node:9090"]
+
+  - job_name: "oenexa-exchange-integration"
+    metrics_path: "/actuator/prometheus"
+    static_configs:
+      - targets: ["oenexa-exchange-integration:8097"]

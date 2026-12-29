@@ -87,3 +87,10 @@ jobs:
             kubectl kustomize deploy/base > /dev/null
             echo "Kustomize base manifests compiled successfully."
           fi
+
+      - name: Validate Monitoring Stack & Fail-Closed DR Drill
+        run: |
+          docker compose -f monitoring/docker-compose.monitoring.yml config -q
+          bash scripts/test_dr_drill.sh
+          python3 -c "import yaml; [yaml.safe_load(open(p)) for p in ['monitoring/prometheus/rules.yaml', 'monitoring/prometheus/prometheus.yml', 'monitoring/alertmanager/alertmanager.yml']]"
+          echo "Monitoring stack, Prometheus YAML rules, and fail-closed DR drill verified."

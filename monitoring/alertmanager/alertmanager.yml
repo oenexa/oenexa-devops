@@ -1,0 +1,14 @@
+global:
+  resolve_timeout: 5m
+
+route:
+  receiver: "oenexa-ops-default"
+  group_by: ["alertname", "job", "severity"]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+
+receivers:
+  # Operator must configure an out-of-band webhook/PagerDuty/email receiver file
+  # on the host before enabling production alerts (never commit webhook secrets).
+  - name: "oenexa-ops-default"
