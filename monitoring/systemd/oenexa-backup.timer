@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily OENEXA Production Database and Chain Backup Timer
+
+[Timer]
+OnCalendar=*-*-* 02:30:00 UTC
+RandomizedDelaySec=10m
+Persistent=true
+Unit=oenexa-backup.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,19 @@
+[Unit]
+Description=OENEXA Automated Multi-Service Database and Chain Backup
+After=docker.service network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+UMask=0077
+Environment=BACKUP_DIR=/opt/oenexa/backups
+Environment=RETENTION_DAYS=14
+ExecStart=/opt/oenexa/oenexa-database/scripts/backup.sh all
+TimeoutStartSec=900
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=6
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/opt/oenexa/backups
