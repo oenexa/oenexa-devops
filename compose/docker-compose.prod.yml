@@ -1,16 +1,8 @@
 # ==============================================================================
 # OENEXA Unified Ecosystem — Master Production Multi-Container Orchestration
 # Database-per-Service Architecture: 100% Isolated Data Tiers
-# All inter-service data sharing is strictly over network APIs
 # Hardened for Production VPS (62.210.92.60) with Zero Public Port Leakage
-#
-# Usage:
-#   docker compose -f docker-compose.prod.yml --env-file ../environments/.env.production up -d --build
-#   docker compose -f docker-compose.prod.yml --profile ai up -d --build
-#   docker compose -f docker-compose.prod.yml ps
 # ==============================================================================
-
-version: "3.8"
 
 networks:
   oenexa-network:
@@ -24,6 +16,13 @@ services:
     image: caddy:2.8-alpine
     container_name: oenexa-edge-caddy-prod
     restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:size=32m,noexec,nosuid
     ports:
       - "80:80"
       - "443:443"
@@ -40,6 +39,14 @@ services:
     image: pgvector/pgvector:pg17
     container_name: oenexa-ai-postgres-prod
     restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:size=64m,noexec,nosuid
+      - /var/run/postgresql:size=16m,noexec,nosuid
     environment:
       POSTGRES_USER: ${OENEXA_AI_DB_USER:-oenexa_ai_admin}
       POSTGRES_PASSWORD: ${OENEXA_AI_DB_PASSWORD:?OENEXA_AI_DB_PASSWORD must be set in .env.production}
@@ -59,6 +66,13 @@ services:
     image: redis:7-alpine
     container_name: oenexa-ai-redis-prod
     restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:size=32m,noexec,nosuid
     volumes:
       - oenexa-ai-redis-prod-data:/data
     healthcheck:
@@ -78,6 +92,13 @@ services:
     image: oenexa/oenexa-ai-core:latest
     container_name: oenexa-ai-core-prod
     restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:size=64m,noexec,nosuid
     depends_on:
       oenexa-ai-postgres:
         condition: service_healthy
@@ -87,7 +108,7 @@ services:
       SPRING_PROFILES_ACTIVE: production
       SPRING_DATASOURCE_URL: jdbc:postgresql://oenexa-ai-postgres:5432/${OENEXA_AI_DB_NAME:-oenexa_ai_prod}
       SPRING_DATASOURCE_USERNAME: ${OENEXA_AI_DB_USER:-oenexa_ai_admin}
-      SPRING_DATASOURCE_PASSWORD: ${OENEXA_AI_DB_PASSWORD}
+      SPRING_DATASOURCE_PASSWORD: ${OENEXA_AI_DB_PASSWORD:?OENEXA_AI_DB_PASSWORD must be set in .env.production}
       SPRING_REDIS_HOST: oenexa-ai-redis
       SPRING_REDIS_PORT: 6379
       OENEXA_REDIS_ENABLED: "true"
@@ -113,6 +134,15 @@ services:
     image: oenexa/oenexa-ai-web:latest
     container_name: oenexa-ai-web-prod
     restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:size=32m,noexec,nosuid
+      - /var/cache/nginx:size=32m,noexec,nosuid
+      - /var/run:size=16m,noexec,nosuid
     depends_on:
       oenexa-ai-core:
         condition: service_healthy
@@ -128,10 +158,17 @@ services:
     image: oenexa/oenexa-node:latest
     container_name: oenexa-node-prod
     restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:size=64m,noexec,nosuid
     environment:
       ONXC_PASSWORD: "${ONXC_PASSWORD:?ONXC_PASSWORD must be set in .env.production}"
     ports:
-      - "8765:8765"   # P2P Gossip (Must be open to WAN for blockchain peers)
+      - "8765:8765"
     volumes:
       - onxc-chain-prod-data:/data
       - ../../oenexa-node/configs/mainnet.toml:/data/config.toml:ro
@@ -158,6 +195,15 @@ services:
     image: oenexa/oenexa-explorer:latest
     container_name: oenexa-explorer-prod
     restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:size=32m,noexec,nosuid
+      - /var/cache/nginx:size=32m,noexec,nosuid
+      - /var/run:size=16m,noexec,nosuid
     depends_on:
       oenexa-node:
         condition: service_healthy
@@ -173,6 +219,15 @@ services:
     image: oenexa/oenexa-ui:latest
     container_name: oenexa-ui-prod
     restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:size=32m,noexec,nosuid
+      - /var/cache/nginx:size=32m,noexec,nosuid
+      - /var/run:size=16m,noexec,nosuid
     networks:
       - oenexa-network
 
