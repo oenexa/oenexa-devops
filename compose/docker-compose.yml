@@ -2,16 +2,7 @@
 # OENEXA Unified Ecosystem — Master Multi-Container Development Orchestration
 # Database-per-Service Architecture: 100% Isolated Data Tiers
 # All inter-service data sharing is strictly over network APIs
-#
-# Usage:
-#   docker compose up -d --build
-#   docker compose --profile ai up -d --build
-#   docker compose --profile blockchain up -d --build
-#   docker compose --profile commerce up -d --build
-#   docker compose ps
 # ==============================================================================
-
-version: "3.8"
 
 networks:
   oenexa-network:
@@ -25,6 +16,13 @@ services:
     image: caddy:2.8-alpine
     container_name: oenexa-edge-caddy
     restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:size=32m,noexec,nosuid
     ports:
       - "80:80"
       - "443:443"
@@ -41,12 +39,20 @@ services:
     image: pgvector/pgvector:pg17
     container_name: oenexa-ai-postgres
     restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:size=64m,noexec,nosuid
+      - /var/run/postgresql:size=16m,noexec,nosuid
     environment:
       POSTGRES_USER: ${OENEXA_AI_DB_USER:-oenexa_ai_admin}
-      POSTGRES_PASSWORD: ${OENEXA_AI_DB_PASSWORD:-oenexa_ai_secret_pass}
+      POSTGRES_PASSWORD: ${OENEXA_AI_DB_PASSWORD:?Set OENEXA_AI_DB_PASSWORD in .env}
       POSTGRES_DB: ${OENEXA_AI_DB_NAME:-oenexa_ai_db}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - oenexa-ai-postgres-data:/var/lib/postgresql/data
     healthcheck:
@@ -62,8 +68,15 @@ services:
     image: redis:7-alpine
     container_name: oenexa-ai-redis
     restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:size=32m,noexec,nosuid
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     volumes:
       - oenexa-ai-redis-data:/data
     healthcheck:
@@ -83,6 +96,13 @@ services:
     image: oenexa/oenexa-ai-core:latest
     container_name: oenexa-ai-core
     restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:size=64m,noexec,nosuid
     depends_on:
       oenexa-ai-postgres:
         condition: service_healthy
@@ -92,7 +112,7 @@ services:
       SPRING_PROFILES_ACTIVE: docker
       SPRING_DATASOURCE_URL: jdbc:postgresql://oenexa-ai-postgres:5432/${OENEXA_AI_DB_NAME:-oenexa_ai_db}
       SPRING_DATASOURCE_USERNAME: ${OENEXA_AI_DB_USER:-oenexa_ai_admin}
-      SPRING_DATASOURCE_PASSWORD: ${OENEXA_AI_DB_PASSWORD:-oenexa_ai_secret_pass}
+      SPRING_DATASOURCE_PASSWORD: ${OENEXA_AI_DB_PASSWORD:?Set OENEXA_AI_DB_PASSWORD in .env}
       SPRING_REDIS_HOST: oenexa-ai-redis
       SPRING_REDIS_PORT: 6379
       OENEXA_REDIS_ENABLED: "true"
@@ -102,7 +122,7 @@ services:
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       OLLAMA_HOST: ${OLLAMA_HOST:-http://host.docker.internal:11434}
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
       interval: 15s
@@ -120,11 +140,20 @@ services:
     image: oenexa/oenexa-ai-web:latest
     container_name: oenexa-ai-web
     restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:size=32m,noexec,nosuid
+      - /var/cache/nginx:size=32m,noexec,nosuid
+      - /var/run:size=16m,noexec,nosuid
     depends_on:
       oenexa-ai-core:
         condition: service_healthy
     ports:
-      - "3000:80"
+      - "127.0.0.1:3000:80"
     environment:
       - VITE_API_BASE_URL=http://localhost/api/v4
     networks:
@@ -139,10 +168,17 @@ services:
     image: oenexa/oenexa-node:latest
     container_name: oenexa-node
     restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:size=64m,noexec,nosuid
     ports:
-      - "8545:8545"   # Web3 JSON-RPC
-      - "8765:8765"   # P2P Gossip
-      - "9090:9090"   # Metrics Prometheus
+      - "127.0.0.1:8545:8545"
+      - "8765:8765"
+      - "127.0.0.1:9090:9090"
     volumes:
       - onxc-chain-data:/data
     command: >
@@ -168,11 +204,20 @@ services:
     image: oenexa/oenexa-explorer:latest
     container_name: oenexa-explorer
     restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:size=32m,noexec,nosuid
+      - /var/cache/nginx:size=32m,noexec,nosuid
+      - /var/run:size=16m,noexec,nosuid
     depends_on:
       oenexa-node:
         condition: service_healthy
     ports:
-      - "3001:80"
+      - "127.0.0.1:3001:80"
     environment:
       - VITE_RPC_URL=http://localhost/rpc
     networks:
@@ -187,8 +232,17 @@ services:
     image: oenexa/oenexa-ui:latest
     container_name: oenexa-ui
     restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:size=32m,noexec,nosuid
+      - /var/cache/nginx:size=32m,noexec,nosuid
+      - /var/run:size=16m,noexec,nosuid
     ports:
-      - "3005:80"
+      - "127.0.0.1:3005:80"
     networks:
       - oenexa-network
 

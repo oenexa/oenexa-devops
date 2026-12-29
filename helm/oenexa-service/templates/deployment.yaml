@@ -18,6 +18,7 @@ spec:
       labels:
         app.kubernetes.io/name: {{ .Values.serviceName }}
     spec:
+      automountServiceAccountToken: false
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
       containers:
@@ -55,4 +56,5 @@ spec:
               mountPath: /tmp
       volumes:
         - name: tmp-volume
-          emptyDir: {}
+          emptyDir:
+            sizeLimit: 64Mi
