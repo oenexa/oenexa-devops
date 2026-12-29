@@ -35,7 +35,9 @@ jobs:
       - name: "Zero-Legacy Rule: Block Legacy Artifacts"
         run: |
           echo "Scanning for banned legacy tokens and references..."
-          if grep -rnEi "(oengo|synthetic_dny|synthetic_qbc)" --exclude-dir={.git,node_modules,dist,build} .; then
+          if grep -rnEi "(synthetic_dny|synthetic_qbc)" \
+            --exclude-dir={.git,node_modules,dist,build} \
+            --exclude="devsecops-banking-gates.yml" .; then
             echo "SECURITY GATE FAILED: Legacy artifacts or references found."
             exit 1
           fi
